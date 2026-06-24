@@ -495,6 +495,34 @@
       border-bottom: 1px solid currentColor;
     }
 
+    /* ── HAMBURGER (desktop: hidden) ── */
+    .nav-toggle {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+      margin: -8px;
+      z-index: 101;
+    }
+
+    .nav-toggle span {
+      display: block;
+      width: 22px;
+      height: 1.5px;
+      background: white;
+      transition: background 0.35s, transform 0.25s, opacity 0.25s;
+      transform-origin: center;
+    }
+
+    .site-nav.scrolled .nav-toggle span { background: var(--text); }
+
+    .nav-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .nav-toggle[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
     /* ── RESPONSIVE ── */
     @media (max-width: 900px) {
       :root { --pad: 1.5rem; }
@@ -523,6 +551,52 @@
       .site-footer { flex-direction: column; gap: 0.4rem; align-items: flex-start; }
     }
 
+    /* ── PHONE ── */
+    @media (max-width: 600px) {
+      .nav-links {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: var(--ground);
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2.5rem;
+        z-index: 100;
+        list-style: none;
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a {
+        font-size: 1.1rem;
+        color: var(--text);
+        letter-spacing: 0.06em;
+      }
+      .nav-toggle { display: flex; }
+
+      .hero { min-height: 90vh; }
+      .hero-tagline { font-size: clamp(2rem, 8.5vw, 3.2rem); }
+      .hero-tagline .l1 { padding-left: 0; }
+      .hero-sub { font-size: 0.9rem; margin-bottom: 1.75rem; }
+      .hero { padding-bottom: 3.5rem; }
+
+      .resonance { padding: 4rem var(--pad); }
+      .resonance-intro { margin-bottom: 3rem; }
+
+      .section { padding: 4rem var(--pad); }
+
+      .cas-band { padding: 4rem 0; }
+      .cas-item { padding: 2rem 1.5rem; }
+
+      .contact-band { padding: 4rem var(--pad); }
+
+      .btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+
     /* ── REDUCED MOTION ── */
     @media (prefers-reduced-motion: reduce) {
       .hero-thread { animation: none; height: 100%; }
@@ -538,11 +612,14 @@
   <nav class="site-nav" role="navigation" aria-label="Navigation principale">
     <div class="nav-inner">
       <a href="/" class="nav-brand">petits pas pour changer</a>
-      <ul class="nav-links">
+      <ul class="nav-links" id="nav-links-list">
         <li><a href="#services">Coaching &amp; Hypnose</a></li>
         <li><a href="#apropos">À propos</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
+      <button class="nav-toggle" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav-links-list">
+        <span></span><span></span><span></span>
+      </button>
     </div>
   </nav>
 
@@ -714,6 +791,24 @@
       const toggle = () => nav.classList.toggle('scrolled', window.scrollY > 80);
       window.addEventListener('scroll', toggle, { passive: true });
       toggle();
+    }());
+
+    // Hamburger
+    (function () {
+      const btn = document.querySelector('.nav-toggle');
+      const list = document.getElementById('nav-links-list');
+      if (!btn || !list) return;
+      const close = () => {
+        list.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.setAttribute('aria-label', 'Ouvrir le menu');
+      };
+      btn.addEventListener('click', () => {
+        const open = list.classList.toggle('open');
+        btn.setAttribute('aria-expanded', open);
+        btn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+      });
+      list.querySelectorAll('a').forEach(a => a.addEventListener('click', close));
     }());
 
     // Portrait canvas — composition abstraite et chaude
